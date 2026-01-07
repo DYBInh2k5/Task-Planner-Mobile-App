@@ -1,0 +1,15 @@
+# Assets Folder
+
+Thư mục này chứa các tài nguyên tĩnh cho ứng dụng:
+
+## Images cần thêm:
+- onboarding1.png - Hình minh họa cho slide 1
+- onboarding2.png - Hình minh họa cho slide 2  
+- onboarding3.png - Hình minh họa cho slide 3
+
+## Kích thước đề xuất:
+- 320x400px
+- Format: PNG với nền trong suốt
+- Style: Abstract, minimalist phù hợp với theme
+
+Hiện tại đang sử dụng icon placeholder thay thế.
