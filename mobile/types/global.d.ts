@@ -1,5 +1,6 @@
 // Global type definitions for the mobile app
 declare const __DEV__: boolean;
+declare function require(moduleName: string): any;
 
 declare module '*.png' {
   const value: any;
