@@ -93,6 +93,14 @@ export const studyPlanAPI = {
   
   completeSession: (planId: number, sessionId: number, notes?: string) =>
     api.put(`/study-plans/${planId}/sessions/${sessionId}/complete`, { notes }),
+
+  deleteSession: (planId: number, sessionId: number) =>
+    api.delete(`/study-plans/${planId}/sessions/${sessionId}`),
+};
+
+// Dashboard API
+export const dashboardAPI = {
+  getSummary: () => api.get('/dashboard'),
 };
 
 export default api;

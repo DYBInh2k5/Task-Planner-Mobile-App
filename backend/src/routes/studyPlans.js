@@ -160,6 +160,27 @@ router.put('/:id/sessions/:sessionId/complete', auth, async (req, res) => {
   }
 });
 
+// Delete study session
+router.delete('/:id/sessions/:sessionId', auth, async (req, res) => {
+  try {
+    const studyPlan = await StudyPlan.findOne({
+      where: { id: req.params.id, userId: req.userId }
+    });
+
+    if (!studyPlan) {
+      return res.status(404).json({ error: 'Không tìm thấy kế hoạch học tập' });
+    }
+
+    const sessions = (studyPlan.sessions || []).filter(
+      (s) => s.id != req.params.sessionId
+    );
+    await studyPlan.update({ sessions });
+    res.json({ message: 'Đã xóa phiên học', progress: studyPlan.progress });
+  } catch (error) {
+    res.status(500).json({ error: 'Lỗi server' });
+  }
+});
+
 // Delete study plan
 router.delete('/:id', auth, async (req, res) => {
   try {

@@ -6,6 +6,7 @@ import {
   ScrollView,
   TouchableOpacity,
   StatusBar,
+  Image,
 } from 'react-native';
 import {
   Text,
@@ -26,30 +27,31 @@ interface OnboardingSlide {
   gradient: string[];
 }
 
-// Fix import issue - use placeholder images for now
-const placeholderImage = { uri: 'https://via.placeholder.com/320x400/E3F2FD/2b8cee?text=Task+Planner' };
+const heroPlannerImg = require('../assets/hero-planner.jpg');
+const onboardingTasksImg = require('../assets/onboarding-tasks.jpg');
+const onboardingStudyImg = require('../assets/onboarding-study.jpg');
 
 const slides: OnboardingSlide[] = [
   {
     id: 1,
-    title: 'Kết nối\nkhông giới hạn',
-    description: 'Quản lý công việc và học tập một cách hiệu quả',
-    image: placeholderImage,
-    gradient: ['#E3F2FD', '#FFFFFF'],
+    title: 'Lên kế hoạch\nthông minh',
+    description: 'Quản lý công việc và lộ trình học tập tập trung trong một ứng dụng',
+    image: heroPlannerImg,
+    gradient: ['#F6F7F8', '#FFFFFF'],
   },
   {
     id: 2,
-    title: 'Khám phá\nbản thân',
-    description: 'Tìm ra phong cách học tập phù hợp với bạn',
-    image: placeholderImage,
-    gradient: ['#FCE4EC', '#FFFFFF'],
+    title: 'Ưu tiên đúng\nviệc quan trọng',
+    description: 'Sắp xếp công việc theo mức độ ưu tiên và theo dõi hạn hoàn thành',
+    image: onboardingTasksImg,
+    gradient: ['#F6F7F8', '#FFFFFF'],
   },
   {
     id: 3,
-    title: 'Tinh tế &\nĐơn giản',
-    description: 'Trải nghiệm được thiết kế cho sự rõ ràng và dễ sử dụng',
-    image: placeholderImage,
-    gradient: ['#E8EAF6', '#FFFFFF'],
+    title: 'Chinh phục\nmục tiêu học tập',
+    description: 'Chia nhỏ phiên học hàng ngày và tự động thống kê tiến độ',
+    image: onboardingStudyImg,
+    gradient: ['#F6F7F8', '#FFFFFF'],
   },
 ];
 
@@ -93,18 +95,11 @@ export default function OnboardingScreen({ onComplete }: Props) {
       <View style={styles.slideContent}>
         {/* Image Container */}
         <Surface style={styles.imageContainer} elevation={2}>
-          <LinearGradient
-            colors={slide.gradient}
-            style={styles.imageGradient}
-          >
-            <View style={styles.imagePlaceholder}>
-              <Icon 
-                name={index === 0 ? 'link' : index === 1 ? 'explore' : 'palette'} 
-                size={120} 
-                color={theme.colors.primary + '40'} 
-              />
-            </View>
-          </LinearGradient>
+          <Image
+            source={slide.image}
+            style={{ width: '100%', height: '100%' }}
+            resizeMode="cover"
+          />
         </Surface>
 
         {/* Text Content */}

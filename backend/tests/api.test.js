@@ -141,6 +141,14 @@ describe('Task Planner Backend API', () => {
     expect(stats.status).toBe(200);
     expect(stats.data.completed).toBe(1);
 
+    const search = await request('/api/tasks?q=API', { token });
+    expect(search.status).toBe(200);
+    expect(search.data.total).toBe(1);
+
+    const dash = await request('/api/dashboard', { token });
+    expect(dash.status).toBe(200);
+    expect(dash.data.taskStats.completed).toBe(1);
+
     const deleted = await request(`/api/tasks/${taskId}`, {
       method: 'DELETE',
       token,
@@ -190,6 +198,13 @@ describe('Task Planner Backend API', () => {
     const detail = await request(`/api/study-plans/${planId}`, { token });
     expect(detail.status).toBe(200);
     expect(detail.data.id).toBe(planId);
+
+    const delSession = await request(
+      `/api/study-plans/${planId}/sessions/${sessionId}`,
+      { method: 'DELETE', token }
+    );
+    expect(delSession.status).toBe(200);
+    expect(delSession.data.progress.totalSessions).toBe(0);
 
     const deleted = await request(`/api/study-plans/${planId}`, {
       method: 'DELETE',

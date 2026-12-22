@@ -7,6 +7,7 @@ import {
   StatusBar,
   Dimensions,
   FlatList,
+  Image,
 } from 'react-native';
 import {
   Text,
@@ -18,7 +19,11 @@ import LinearGradient from 'react-native-linear-gradient';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { useAuthStore } from '../stores/authStore';
 import { useTaskStore } from '../stores/taskStore';
+import { dashboardAPI } from '../services/api';
 import { theme } from '../theme';
+
+const heroPlannerImg = require('../assets/hero-planner.jpg');
+const onboardingStudyImg = require('../assets/onboarding-study.jpg');
 
 const { width: screenWidth } = Dimensions.get('window');
 
@@ -58,15 +63,46 @@ interface Props {
 export default function DashboardScreen({ navigation }: Props) {
   const { user } = useAuthStore();
   const { tasks, fetchTasks } = useTaskStore();
-  const [currentGoal, setCurrentGoal] = useState({
-    title: 'Học Tiếng Anh',
-    progress: 85,
-    remaining: '2 bài tập',
-  });
+  const [summary, setSummary] = useState<any>(null);
 
   useEffect(() => {
     fetchTasks();
+    dashboardAPI
+      .getSummary()
+      .then((res) => setSummary(res.data))
+      .catch(() => {});
   }, []);
+
+  const taskStats = summary?.taskStats || {
+    todo: tasks.filter((t) => t.status === 'todo').length,
+    'in-progress': tasks.filter((t) => t.status === 'in-progress').length,
+    completed: tasks.filter((t) => t.status === 'completed').length,
+    cancelled: 0,
+  };
+  const totalTasks =
+    taskStats.todo + taskStats['in-progress'] + taskStats.completed + taskStats.cancelled;
+  const taskProgress = totalTasks > 0 ? Math.round((taskStats.completed / totalTasks) * 100) : 0;
+
+  const activePlan = summary?.activePlan;
+  const currentGoal = activePlan
+    ? {
+        title: activePlan.title,
+        progress:
+          activePlan.progress?.totalSessions > 0
+            ? Math.round(
+                (activePlan.progress.completedSessions / activePlan.progress.totalSessions) * 100
+              )
+            : 0,
+        remaining: `${Math.max(
+          0,
+          (activePlan.progress?.totalSessions || 0) - (activePlan.progress?.completedSessions || 0)
+        )} phiên học`,
+      }
+    : {
+        title: 'Tổng quan công việc',
+        progress: taskProgress,
+        remaining: `${taskStats.todo + taskStats['in-progress']} việc còn lại`,
+      };
 
   const quickActions: QuickAction[] = [
     {
@@ -79,69 +115,79 @@ export default function DashboardScreen({ navigation }: Props) {
     },
     {
       id: '2',
-      title: 'Quét mã',
-      icon: 'qr-code-2', // Changed from qr-code-scanner
-      color: '#9333ea',
-      backgroundColor: '#e9d5ff',
-      onPress: () => {},
+      title: 'Kế hoạch học',
+      icon: 'school',
+      color: '#6200EE',
+      backgroundColor: '#ede9fe',
+      onPress: () => navigation.navigate('Study'),
     },
     {
       id: '3',
-      title: 'Tìm kiếm',
-      icon: 'search',
+      title: 'Khám phá',
+      icon: 'explore',
       color: '#0d9488',
       backgroundColor: '#ccfbf1',
-      onPress: () => {},
+      onPress: () => navigation.navigate('Explore'),
     },
     {
       id: '4',
-      title: 'Yêu thích',
-      icon: 'favorite',
+      title: 'Thống kê',
+      icon: 'assessment',
       color: '#e11d48',
       backgroundColor: '#fecdd3',
-      onPress: () => {},
+      onPress: () => navigation.navigate('Stats'),
     },
   ];
 
-  const recommendations: RecommendationCard[] = [
+  const recommendations: any[] = [
     {
       id: '1',
-      title: 'Khám phá bộ sưu tập mùa hè',
-      description: 'Xu hướng màu sắc pastel đang trở lại mạnh mẽ trong năm nay.',
-      category: 'Mới nhất',
-      categoryColor: '#2563eb',
-      timeAgo: '5 phút trước',
-      image: 'https://via.placeholder.com/260x128/4facfe/ffffff?text=Summer+Collection',
+      title: 'Khám phá lộ trình học tập mẫu',
+      description: 'Áp dụng nhanh lộ trình IELTS 30 ngày & Deep Work Pomodoro.',
+      category: 'Gợi ý',
+      categoryColor: '#6200EE',
+      timeAgo: 'Nổi bật',
+      image: heroPlannerImg,
     },
     {
       id: '2',
-      title: '5 cách sắp xếp góc làm việc',
-      description: 'Tạo không gian làm việc hiệu quả và truyền cảm hứng.',
-      category: 'Mẹo hay',
-      categoryColor: '#9333ea',
-      timeAgo: '2 giờ trước',
-      image: 'https://via.placeholder.com/260x128/e9d5ff/9333ea?text=Workspace+Tips',
+      title: 'Theo dõi phiên học mỗi ngày',
+      description: 'Chia nhỏ bài học thành các phiên 45–60 phút để tăng tập trung.',
+      category: 'Học tập',
+      categoryColor: '#146251',
+      timeAgo: 'Phương pháp',
+      image: onboardingStudyImg,
     },
   ];
+
+  const studySummary = summary?.studySummary || {
+    completedSessions: 0,
+    totalSessions: 0,
+    studiedMinutes: 0,
+  };
+  const studyProgress =
+    studySummary.totalSessions > 0
+      ? Math.round((studySummary.completedSessions / studySummary.totalSessions) * 100)
+      : 0;
 
   const todayStats: StatItem[] = [
     {
       id: '1',
-      title: 'Đi bộ',
-      description: 'Đã đi 4,200 bước',
-      progress: 60,
-      icon: 'directions-walk',
-      color: '#16a34a',
+      title: 'Công việc hoàn thành',
+      description: `${taskStats.completed} / ${totalTasks} công việc`,
+      progress: taskProgress,
+      icon: 'check-circle',
+      color: '#146251',
       backgroundColor: '#dcfce7',
     },
     {
       id: '2',
-      title: 'Uống nước',
-      description: '1.5L / 2.0L',
-      progress: 75,
-      icon: 'opacity', // Changed from water-drop
-      color: '#dc2626',
-      backgroundColor: '#fecaca',
+      title: 'Thời gian học tập',
+      description: `${studySummary.studiedMinutes} phút · ${studySummary.completedSessions}/${studySummary.totalSessions} phiên`,
+      progress: studyProgress,
+      icon: 'school',
+      color: '#6200EE',
+      backgroundColor: '#ede9fe',
     },
   ];
 
@@ -171,20 +217,13 @@ export default function DashboardScreen({ navigation }: Props) {
     </TouchableOpacity>
   );
 
-  const renderRecommendation = ({ item }: { item: RecommendationCard }) => (
+  const renderRecommendation = ({ item }: { item: any }) => (
     <Surface style={styles.recommendationCard} elevation={1}>
-      <View
-        style={[
-          styles.recommendationImage,
-          { backgroundColor: item.categoryColor + '20' },
-        ]}
-      >
-        <Icon
-          name="image"
-          size={40}
-          color={item.categoryColor + '60'}
-        />
-      </View>
+      <Image
+        source={item.image}
+        style={styles.recommendationImage}
+        resizeMode="cover"
+      />
       <View style={styles.recommendationContent}>
         <View style={styles.recommendationMeta}>
           <View

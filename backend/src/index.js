@@ -9,6 +9,7 @@ require('./models'); // Load models and associations
 const authRoutes = require('./routes/auth');
 const taskRoutes = require('./routes/tasks');
 const studyPlanRoutes = require('./routes/studyPlans');
+const dashboardRoutes = require('./routes/dashboard');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -42,6 +43,7 @@ app.use(async (req, res, next) => {
 app.use('/api/auth', authRoutes);
 app.use('/api/tasks', taskRoutes);
 app.use('/api/study-plans', studyPlanRoutes);
+app.use('/api/dashboard', dashboardRoutes);
 
 // Root info
 app.get('/', (req, res) => {

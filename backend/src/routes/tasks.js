@@ -1,4 +1,5 @@
 const express = require('express');
+const { Op } = require('sequelize');
 const { body, validationResult } = require('express-validator');
 const { sequelize } = require('../config/database');
 const Task = require('../models/Task');
@@ -9,13 +10,16 @@ const router = express.Router();
 // Get all tasks for user
 router.get('/', auth, async (req, res) => {
   try {
-    const { status, category, priority, page = 1, limit = 20 } = req.query;
+    const { status, category, priority, q, page = 1, limit = 20 } = req.query;
     const offset = (page - 1) * limit;
     
     const where = { userId: req.userId };
     if (status) where.status = status;
     if (category) where.category = category;
     if (priority) where.priority = priority;
+    if (q && String(q).trim()) {
+      where.title = { [Op.like]: `%${String(q).trim()}%` };
+    }
 
     const tasks = await Task.findAndCountAll({
       where,
