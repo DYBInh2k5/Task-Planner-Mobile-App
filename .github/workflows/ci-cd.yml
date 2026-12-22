@@ -52,10 +52,10 @@ jobs:
           java-version: '17'
 
       - name: Install mobile dependencies
-        run: npm ci --workspaces=false
+        run: npm install --workspaces=false
 
       - name: Run TypeScript type check
-        run: npx tsc --noEmit
+        run: ./node_modules/.bin/tsc --noEmit
 
       - name: Make gradlew executable
         run: chmod +x android/gradlew
