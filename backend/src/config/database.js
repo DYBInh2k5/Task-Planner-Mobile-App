@@ -1,29 +1,62 @@
 const { Sequelize } = require('sequelize');
 const path = require('path');
 
-// SQLite database - file sẽ được tạo tự động
-const sequelize = new Sequelize({
-  dialect: 'sqlite',
-  storage: path.join(__dirname, '../database/app.db'), // Database file
-  logging: process.env.NODE_ENV === 'development' ? console.log : false,
-  define: {
-    timestamps: true,
-    underscored: false,
-  }
-});
+let sequelize;
+
+if (process.env.DATABASE_URL && process.env.NODE_ENV !== 'test') {
+  sequelize = new Sequelize(process.env.DATABASE_URL, {
+    dialect: 'postgres',
+    dialectModule: require('pg'),
+    dialectOptions: {
+      ssl: {
+        require: true,
+        rejectUnauthorized: false,
+      },
+    },
+    logging: false,
+    define: {
+      timestamps: true,
+      underscored: false,
+    },
+  });
+} else {
+  // SQLite database - file sẽ được tạo tự động (dùng :memory: khi chạy test)
+  sequelize = new Sequelize({
+    dialect: 'sqlite',
+    storage: process.env.NODE_ENV === 'test'
+      ? ':memory:'
+      : path.join(__dirname, '../database/app.db'),
+    logging: process.env.NODE_ENV === 'development' ? console.log : false,
+    define: {
+      timestamps: true,
+      underscored: false,
+    },
+  });
+}
+
+let syncPromise = null;
 
 const connectDB = async () => {
-  try {
-    await sequelize.authenticate();
-    console.log('SQLite Database connected successfully');
-    
-    // Sync all models (tạo tables nếu chưa có)
-    await sequelize.sync({ alter: true });
-    console.log('Database synchronized');
-  } catch (error) {
-    console.error('Database connection error:', error);
-    process.exit(1);
-  }
+  if (syncPromise) return syncPromise;
+
+  syncPromise = (async () => {
+    try {
+      await sequelize.authenticate();
+      console.log('Database connected successfully');
+
+      await sequelize.sync({ alter: process.env.NODE_ENV !== 'production' });
+      console.log('Database synchronized');
+    } catch (error) {
+      syncPromise = null;
+      console.error('Database connection error:', error);
+      if (require.main === module || !process.env.VERCEL) {
+        process.exit(1);
+      }
+      throw error;
+    }
+  })();
+
+  return syncPromise;
 };
 
 module.exports = { sequelize, connectDB };

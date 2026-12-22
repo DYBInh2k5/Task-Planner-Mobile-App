@@ -98,7 +98,7 @@ export default function App() {
   const { isAuthenticated, isLoading, checkAuthStatus } = useAuthStore();
   const { hasSeenOnboarding, checkOnboardingStatus, completeOnboarding } = useOnboardingStore();
   const [activeRoute, setActiveRoute] = React.useState('Dashboard');
-  const navigationRef = React.useRef<any>();
+  const navigationRef = React.useRef<any>(null);
 
   useEffect(() => {
     const initializeApp = async () => {

@@ -31,7 +31,7 @@ router.post('/register', [
 
     // Generate token
     const token = jwt.sign(
-      { userId: user._id },
+      { userId: user.id },
       process.env.JWT_SECRET || 'your-secret-key',
       { expiresIn: '7d' }
     );
@@ -39,7 +39,7 @@ router.post('/register', [
     res.status(201).json({
       token,
       user: {
-        id: user._id,
+        id: user.id,
         name: user.name,
         email: user.email,
         preferences: user.preferences
@@ -77,7 +77,7 @@ router.post('/login', [
 
     // Generate token
     const token = jwt.sign(
-      { userId: user._id },
+      { userId: user.id },
       process.env.JWT_SECRET || 'your-secret-key',
       { expiresIn: '7d' }
     );
@@ -85,7 +85,7 @@ router.post('/login', [
     res.json({
       token,
       user: {
-        id: user._id,
+        id: user.id,
         name: user.name,
         email: user.email,
         preferences: user.preferences
@@ -103,6 +103,37 @@ router.get('/me', auth, async (req, res) => {
       attributes: { exclude: ['password'] }
     });
     res.json(user);
+  } catch (error) {
+    res.status(500).json({ error: 'Lỗi server' });
+  }
+});
+
+// Update user preferences / profile
+router.put('/preferences', auth, async (req, res) => {
+  try {
+    const user = await User.findByPk(req.userId);
+    if (!user) {
+      return res.status(404).json({ error: 'Không tìm thấy người dùng' });
+    }
+
+    const updates = {};
+    if (typeof req.body.name === 'string' && req.body.name.trim().length >= 2) {
+      updates.name = req.body.name.trim();
+    }
+    if (req.body.preferences && typeof req.body.preferences === 'object') {
+      updates.preferences = {
+        ...(user.preferences || {}),
+        ...req.body.preferences,
+      };
+    }
+
+    await user.update(updates);
+    res.json({
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      preferences: user.preferences,
+    });
   } catch (error) {
     res.status(500).json({ error: 'Lỗi server' });
   }

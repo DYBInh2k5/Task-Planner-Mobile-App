@@ -1,4 +1,5 @@
 // Global type definitions for the mobile app
+declare const __DEV__: boolean;
 
 declare module '*.png' {
   const value: any;
@@ -42,4 +43,10 @@ interface RouteProp {
   params: any;
   name: string;
   key: string;
+}
+
+declare module 'react-native-date-picker' {
+  import * as React from 'react';
+  const DatePicker: React.ComponentType<any>;
+  export default DatePicker;
 }

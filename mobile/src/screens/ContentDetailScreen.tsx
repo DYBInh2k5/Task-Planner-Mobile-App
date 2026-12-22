@@ -14,7 +14,6 @@ import {
   Avatar,
 } from 'react-native-paper';
 import LinearGradient from 'react-native-linear-gradient';
-import { BlurView } from '@react-native-community/blur';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { theme } from '../theme';
 
@@ -77,12 +76,7 @@ export default function ContentDetailScreen({ route, navigation }: Props) {
       </View>
 
       {/* Sticky Header */}
-      <BlurView
-        style={styles.stickyHeader}
-        blurType="light"
-        blurAmount={10}
-        reducedTransparencyFallbackColor="rgba(246, 247, 248, 0.8)"
-      >
+      <View style={[styles.stickyHeader, { backgroundColor: 'rgba(246, 247, 248, 0.92)' }]}>
         <TouchableOpacity
           style={styles.headerButton}
           onPress={() => navigation.goBack()}
@@ -105,7 +99,7 @@ export default function ContentDetailScreen({ route, navigation }: Props) {
             <Icon name="share" size={24} color={theme.colors.onBackground} />
           </TouchableOpacity>
         </View>
-      </BlurView>
+      </View>
 
       <ScrollView
         style={styles.scrollView}

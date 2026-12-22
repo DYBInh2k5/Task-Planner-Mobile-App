@@ -12,9 +12,7 @@ const studyPlanRoutes = require('./routes/studyPlans');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
-
-// Connect to SQLite Database
-connectDB();
+app.set('trust proxy', 1);
 
 // Middleware
 app.use(helmet());
@@ -28,10 +26,31 @@ const limiter = rateLimit({
 });
 app.use(limiter);
 
+// Ensure DB is initialized in serverless environments
+app.use(async (req, res, next) => {
+  if (process.env.NODE_ENV !== 'test') {
+    try {
+      await connectDB();
+    } catch (err) {
+      return res.status(500).json({ error: 'Database initialization failed' });
+    }
+  }
+  next();
+});
+
 // Routes
 app.use('/api/auth', authRoutes);
 app.use('/api/tasks', taskRoutes);
 app.use('/api/study-plans', studyPlanRoutes);
+
+// Root info
+app.get('/', (req, res) => {
+  res.json({
+    name: 'Task Planner API',
+    status: 'OK',
+    endpoints: ['/health', '/api/auth', '/api/tasks', '/api/study-plans'],
+  });
+});
 
 // Health check
 app.get('/health', (req, res) => {
@@ -44,6 +63,12 @@ app.use((err, req, res, next) => {
   res.status(500).json({ error: 'Something went wrong!' });
 });
 
-app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
-});
+if (require.main === module) {
+  connectDB().then(() => {
+    app.listen(PORT, () => {
+      console.log(`Server running on port ${PORT}`);
+    });
+  });
+}
+
+module.exports = { app, connectDB };

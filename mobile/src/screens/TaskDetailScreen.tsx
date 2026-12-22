@@ -29,10 +29,10 @@ export default function TaskDetailScreen({ route, navigation }: Props) {
   const [showEditModal, setShowEditModal] = useState(false);
   const [currentTask, setCurrentTask] = useState<Task>(task);
 
-  const handleStatusChange = async (newStatus: string) => {
+  const handleStatusChange = async (newStatus: Task['status']) => {
     try {
       await updateTask(currentTask.id, { status: newStatus });
-      setCurrentTask({ ...currentTask, status: newStatus as any });
+      setCurrentTask({ ...currentTask, status: newStatus });
     } catch (error) {
       Alert.alert('Lỗi', 'Không thể cập nhật trạng thái');
     }
@@ -172,7 +172,7 @@ export default function TaskDetailScreen({ route, navigation }: Props) {
               <Button
                 key={status.key}
                 mode={currentTask.status === status.key ? 'contained' : 'outlined'}
-                onPress={() => handleStatusChange(status.key)}
+                onPress={() => handleStatusChange(status.key as Task['status'])}
                 style={styles.statusButton}
                 buttonColor={currentTask.status === status.key ? status.color : undefined}
               >

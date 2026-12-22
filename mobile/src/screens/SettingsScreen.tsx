@@ -13,7 +13,6 @@ import {
   Surface,
   Avatar,
 } from 'react-native-paper';
-import { BlurView } from '@react-native-community/blur';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { useAuthStore } from '../stores/authStore';
 import { theme } from '../theme';
@@ -240,12 +239,7 @@ export default function SettingsScreen({ navigation }: Props) {
       <StatusBar barStyle="dark-content" backgroundColor="transparent" translucent />
       
       {/* Header */}
-      <BlurView
-        style={styles.header}
-        blurType="light"
-        blurAmount={10}
-        reducedTransparencyFallbackColor="rgba(246, 247, 248, 0.9)"
-      >
+      <View style={[styles.header, { backgroundColor: 'rgba(246, 247, 248, 0.95)' }]}>
         <TouchableOpacity
           style={styles.backButton}
           onPress={() => navigation.goBack()}
@@ -254,7 +248,7 @@ export default function SettingsScreen({ navigation }: Props) {
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Cài đặt</Text>
         <View style={styles.headerSpacer} />
-      </BlurView>
+      </View>
 
       <ScrollView
         style={styles.scrollView}

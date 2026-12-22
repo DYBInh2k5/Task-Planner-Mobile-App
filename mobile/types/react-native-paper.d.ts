@@ -12,11 +12,15 @@ declare module 'react-native-paper' {
     style?: ViewStyle | ViewStyle[];
     contentStyle?: ViewStyle | ViewStyle[];
     labelStyle?: TextStyle | TextStyle[];
+    buttonColor?: string;
+    [key: string]: any;
   }
 
   export interface TextProps {
     children?: React.ReactNode;
     style?: TextStyle | TextStyle[];
+    onPress?: () => void;
+    [key: string]: any;
   }
 
   export interface SurfaceProps {
@@ -58,5 +62,6 @@ declare module 'react-native-paper' {
   export const Modal: React.ComponentType<any>;
   export const Portal: React.ComponentType<any>;
 
+  export const DefaultTheme: any;
   export const Provider: React.ComponentType<{ theme?: any; children: React.ReactNode }>;
 }

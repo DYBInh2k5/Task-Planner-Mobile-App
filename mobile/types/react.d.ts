@@ -28,6 +28,7 @@ declare module 'react' {
     
     function useState<T>(initialState: T | (() => T)): [T, (value: T | ((prev: T) => T)) => void];
     function useEffect(effect: () => void | (() => void), deps?: any[]): void;
+    function useCallback<T extends (...args: any[]) => any>(callback: T, deps: any[]): T;
     function useRef<T>(initialValue: T | null): RefObject<T>;
     function createElement(type: any, props?: any, ...children: any[]): ReactElement;
     

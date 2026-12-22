@@ -57,6 +57,7 @@ declare module 'react-native' {
 
   export interface PlatformStatic {
     OS: 'ios' | 'android';
+    select<T>(specifics: { ios?: T; android?: T; default?: T }): T;
   }
 
   export interface AlertStatic {
@@ -78,4 +79,5 @@ declare module 'react-native' {
   export const FlatList: React.ComponentType<any>;
   export const Image: React.ComponentType<any>;
   export const Switch: React.ComponentType<any>;
+  export const RefreshControl: React.ComponentType<any>;
 }

@@ -32,6 +32,23 @@ router.get('/', auth, async (req, res) => {
   }
 });
 
+// Get single study plan
+router.get('/:id', auth, async (req, res) => {
+  try {
+    const studyPlan = await StudyPlan.findOne({
+      where: { id: req.params.id, userId: req.userId }
+    });
+
+    if (!studyPlan) {
+      return res.status(404).json({ error: 'Không tìm thấy kế hoạch học tập' });
+    }
+
+    res.json(studyPlan);
+  } catch (error) {
+    res.status(500).json({ error: 'Lỗi server' });
+  }
+});
+
 // Create new study plan
 router.post('/', auth, [
   body('title').trim().isLength({ min: 1 }).withMessage('Tiêu đề là bắt buộc'),

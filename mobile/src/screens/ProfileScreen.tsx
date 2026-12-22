@@ -17,7 +17,7 @@ import {
 import { useAuthStore } from '../stores/authStore';
 import { theme } from '../theme';
 
-export default function ProfileScreen() {
+export default function ProfileScreen({ navigation }: { navigation: any }) {
   const { user, logout } = useAuthStore();
 
   const handleLogout = () => {

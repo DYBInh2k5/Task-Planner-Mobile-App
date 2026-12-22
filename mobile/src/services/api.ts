@@ -1,7 +1,14 @@
 import axios from 'axios';
+import { Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-const BASE_URL = 'http://localhost:3000/api';
+const PROD_API_URL = 'https://task-planner-backend-iota.vercel.app/api';
+const DEV_API_URL = Platform.select({
+  android: 'http://10.0.2.2:3000/api',
+  default: 'http://localhost:3000/api',
+});
+
+const BASE_URL = __DEV__ ? DEV_API_URL : PROD_API_URL;
 
 // Create axios instance
 const api = axios.create({
@@ -41,6 +48,9 @@ export const authAPI = {
   
   getProfile: () =>
     api.get('/auth/me'),
+
+  updatePreferences: (payload: { name?: string; preferences?: any }) =>
+    api.put('/auth/preferences', payload),
 };
 
 // Task API
@@ -65,6 +75,9 @@ export const taskAPI = {
 export const studyPlanAPI = {
   getStudyPlans: (params?: any) =>
     api.get('/study-plans', { params }),
+
+  getStudyPlan: (id: number) =>
+    api.get(`/study-plans/${id}`),
   
   createStudyPlan: (plan: any) =>
     api.post('/study-plans', plan),
