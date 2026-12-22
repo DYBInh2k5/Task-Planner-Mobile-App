@@ -7,6 +7,15 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-4.8-blue.svg)](https://www.typescriptlang.org/)
 [![SQLite](https://img.shields.io/badge/SQLite-3-lightgrey.svg)](https://www.sqlite.org/)
 
+## 🔗 Tài nguyên & Đường dẫn dự án
+
+- **Danh mục liên kết đầy đủ:** [docs/00-PROJECT-LINKS.md](./docs/00-PROJECT-LINKS.md)
+- **Production API (Vercel):** https://task-planner-backend-iota.vercel.app/health
+- **Figma UI & Design System:** https://www.figma.com/design/glVeld8TfOzKA0BVwehAFL
+- **Notion Project Home (PM/BA):** https://app.notion.com/p/43ec13a73d6c8155a3fbd1310d97e7dd?pvs=204
+- **Android APK CI/CD (GitHub Actions):** https://github.com/DYBInh2k5/Task-Planner-Mobile-App/actions
+- **Tài liệu hệ thống (BA/Tech/QA):** [01-PRD.md](./docs/01-PRD.md) · [02-ARCHITECTURE-AND-API.md](./docs/02-ARCHITECTURE-AND-API.md) · [03-USER-FLOWS-AND-SCREENS.md](./docs/03-USER-FLOWS-AND-SCREENS.md) · [04-QA-TEST-PLAN.md](./docs/04-QA-TEST-PLAN.md)
+
 ## 🎯 Tính năng chính
 
 ### 📋 Quản lý công việc
